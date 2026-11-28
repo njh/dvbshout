@@ -571,7 +571,11 @@ int main(int argc, char **argv)
 	shout_init();
 
 	// Initialise ortp
+#ifndef ORTP_LOG_DOMAIN
+	// Newer oRTP logs via bctoolbox, which already defaults to this
+	// mask, and whose ortp_set_log_level_mask() takes a log domain
 	ortp_set_log_level_mask( ORTP_WARNING|ORTP_ERROR|ORTP_FATAL );
+#endif
 	ortp_init();
 	
 	/* set the mpeg audio payload type to 14 in the av profile.*/
