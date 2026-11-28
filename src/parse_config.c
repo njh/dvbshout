@@ -29,6 +29,13 @@
 #include "dvbshout.h"
 
 
+// Copy a configuration value into a STR_BUF_SIZE buffer,
+// truncating it if necessary and always null-terminating
+static void copy_value( char* dest, const char* value )
+{
+	snprintf( dest, STR_BUF_SIZE, "%s", value );
+}
+
 static int parse_fec( const char* value, int line_num ) {
 	if (!strcmp(value,"auto"))      return FEC_AUTO;
 	else if (!strcmp(value,"1_2"))  return FEC_1_2;
@@ -79,13 +86,13 @@ static void process_statement_server( char* name, char* value, int line_num )
 {
 
 	if (strcmp( "host", name ) == 0) {
-		strncpy( dvbshout_server.host, value, STR_BUF_SIZE);
+		copy_value( dvbshout_server.host, value );
 	} else if (strcmp( "port", name ) == 0) {
 		dvbshout_server.port = atoi( value );
 	} else if (strcmp( "user", name ) == 0) { 
-		strncpy( dvbshout_server.user, value, STR_BUF_SIZE);
+		copy_value( dvbshout_server.user, value );
 	} else if (strcmp( "password", name ) == 0) { 
-		strncpy( dvbshout_server.password, value, STR_BUF_SIZE);
+		copy_value( dvbshout_server.password, value );
 	} else if (strcmp( "protocol", name ) == 0) {
 		if (strcmp( "http", value )==0 || strcmp( "icecast2", value )==0) {
 			dvbshout_server.protocol = SHOUT_PROTOCOL_HTTP;
@@ -249,10 +256,10 @@ static void process_statement_channel( char* name, char* value, int line_num )
 	dvbshout_channel_t *chan =  channels[ channel_count-1 ];
 	
 	if (strcmp( "name", name ) == 0) {
-		strncpy( chan->name, value, STR_BUF_SIZE);
+		copy_value( chan->name, value );
 		
 	} else if (strcmp( "mount", name ) == 0) { 
-		strncpy( chan->mount, value, STR_BUF_SIZE);
+		copy_value( chan->mount, value );
 		
 	} else if (strcmp( "pid", name ) == 0) { 
 	
@@ -272,19 +279,19 @@ static void process_statement_channel( char* name, char* value, int line_num )
 		}
 		
 	} else if (strcmp( "genre", name ) == 0) { 
-		strncpy( chan->genre, value, STR_BUF_SIZE);
+		copy_value( chan->genre, value );
 	
 	} else if (strcmp( "public", name ) == 0) { 
 		chan->is_public = atoi( value );
 	
 	} else if (strcmp( "description", name ) == 0) { 
-		strncpy( chan->description, value, STR_BUF_SIZE);
+		copy_value( chan->description, value );
 
 	} else if (strcmp( "url", name ) == 0) { 
-		strncpy( chan->url, value, STR_BUF_SIZE);
+		copy_value( chan->url, value );
 
 	} else if (strcmp( "rtp_ip", name ) == 0) { 
-		strncpy( chan->rtp_ip, value, STR_BUF_SIZE);
+		copy_value( chan->rtp_ip, value );
 		
 	} else if (strcmp( "rtp_port", name ) == 0) { 
 		chan->rtp_port = atoi(value);
@@ -335,17 +342,18 @@ int parse_config( char *filepath )
 	
 	
 	// Parse it line by line
-	while( !feof( file ) ) {
+	while( fgets( line, STR_BUF_SIZE, file ) != NULL ) {
+		size_t len;
+
 		line_num++;
-		
-		fgets( line, STR_BUF_SIZE, file );
-		
+
 		// Ignore lines starting with a #
 		if (line[0] == '#') continue;
-		
+
 		// Remove newline from end
-		if (line[strlen(line)-1] == '\n')
-			line[strlen(line)-1] = '\0';
+		len = strlen(line);
+		if (len > 0 && line[len-1] == '\n')
+			line[len-1] = '\0';
 
 		// Ignore empty lines
 		if (strlen(line) == 0) continue;
