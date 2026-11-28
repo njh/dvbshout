@@ -2,6 +2,8 @@ dvbshout
 ========
 Nicholas J. Humfrey <njh@aelius.com>
 
+[![Build](https://github.com/njh/dvbshout/actions/workflows/build.yml/badge.svg)](https://github.com/njh/dvbshout/actions/workflows/build.yml)
+
 
 dvbshout takes an MPEG transport stream from a DVB card, 
 extracts audio channels from stream, and sends the audio to
