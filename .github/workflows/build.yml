@@ -30,8 +30,8 @@ jobs:
       - name: Test
         run: make check
 
-      - name: Make distribution tarball
-        run: make dist
+      - name: Make and check distribution tarball
+        run: make distcheck
 
       - name: Upload distribution tarball
         uses: actions/upload-artifact@v7

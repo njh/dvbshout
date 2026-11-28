@@ -9,3 +9,5 @@ dvbshout_SOURCES = \
 	pes.c \
 	tune.c
 
+AM_CFLAGS = -Wall $(SHOUT_CFLAGS) $(ORTP_CFLAGS)
+dvbshout_LDADD = $(SHOUT_LIBS) $(ORTP_LIBS)

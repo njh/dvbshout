@@ -1,51 +1,39 @@
-
-dnl Require autoconf version >= 2.57
-AC_PREREQ(2.57)
+dnl Require autoconf version >= 2.69
+AC_PREREQ([2.69])
 
 
 dnl ############# Initialization
 
 AC_INIT([dvbshout], [0.3], [njh@aelius.com])
+AC_CONFIG_SRCDIR([src/dvbshout.c])
+AC_CONFIG_AUX_DIR([build-aux])
+AC_CONFIG_HEADERS([src/config.h])
 
-AC_CONFIG_SRCDIR(src/dvbshout.c)
-AC_CANONICAL_SYSTEM
-
-dnl Version 1.7 of automake is recommended
-AM_INIT_AUTOMAKE( 1.7 )
-AM_CONFIG_HEADER(src/config.h)
+AM_INIT_AUTOMAKE([1.11 foreign -Wall])
+AM_SILENT_RULES([yes])
 
 
 dnl ############# Compiler and tools Checks
 
 AC_PROG_CC
-AC_PROG_INSTALL
-AC_PROG_LN_S
-AC_C_INLINE
 
 
 dnl ############## Library Checks
 
-# Check for libshout
-PKG_CHECK_MODULES(libshout, shout >= 2.2)
-CFLAGS="$CFLAGS $libshout_CFLAGS"
-LIBS="$LIBS $libshout_LIBS"
+m4_ifndef([PKG_CHECK_MODULES],
+  [m4_fatal([pkg-config autoconf macros (pkg.m4) not found - please install pkg-config])])
 
-# Check for ortp
-PKG_CHECK_MODULES(oRTP, ortp >= 0.9.1)
-CFLAGS="$CFLAGS $oRTP_CFLAGS"
-LIBS="$LIBS $oRTP_LIBS"
+PKG_CHECK_MODULES([SHOUT], [shout >= 2.2])
+PKG_CHECK_MODULES([ORTP], [ortp >= 0.9.1])
 
 
 dnl ############## Header Checks
 
-AC_HEADER_STDC
-AC_CHECK_HEADER([linux/dvb/frontend.h])
-AC_CHECK_HEADERS([stdlib.h string.h unistd.h])
+AC_CHECK_HEADERS([linux/dvb/frontend.h linux/dvb/dmx.h], [],
+  [AC_MSG_ERROR([Linux DVB API headers not found])])
 
 
 dnl ############## Final Output
 
-CFLAGS="$CFLAGS -g -Wall -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE"
-
-AC_OUTPUT([Makefile src/Makefile])
-
+AC_CONFIG_FILES([Makefile src/Makefile])
+AC_OUTPUT
