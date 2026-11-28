@@ -129,13 +129,24 @@ static shout_t * connect_server_channel( dvbshout_channel_t *chan )
 	shout_set_user( shout, dvbshout_server.user );
 	shout_set_password( shout, dvbshout_server.password );
 	shout_set_protocol( shout, dvbshout_server.protocol );
+#ifdef SHOUT_USAGE_AUDIO
+	shout_set_content_format( shout, SHOUT_FORMAT_MP3, SHOUT_USAGE_AUDIO, NULL );
+#else
 	shout_set_format( shout, SHOUT_FORMAT_MP3 );
+#endif
 
-	shout_set_name( shout, chan->name );
 	shout_set_mount( shout, chan->mount );
+#ifdef SHOUT_META_NAME
+	shout_set_meta( shout, SHOUT_META_NAME, chan->name );
+	shout_set_meta( shout, SHOUT_META_GENRE, chan->genre );
+	shout_set_meta( shout, SHOUT_META_DESCRIPTION, chan->description );
+	shout_set_meta( shout, SHOUT_META_URL, chan->url );
+#else
+	shout_set_name( shout, chan->name );
 	shout_set_genre( shout, chan->genre );
 	shout_set_description( shout, chan->description );
 	shout_set_url( shout, chan->url );
+#endif
 
 
 	// Add information about the audio format
