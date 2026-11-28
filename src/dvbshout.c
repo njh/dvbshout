@@ -458,7 +458,7 @@ static void extract_pes_payload( unsigned char *pes_ptr, size_t pes_len, dvbshou
 		// Send to RTP session
 		if( chan->rtp_sess ) {
 			// Send audio payload (plus 4 null bytes at the start)
-			rtp_session_send_with_ts(chan->rtp_sess, (char*)chan->buf, chan->payload_size+4, chan->rtp_ts);
+			rtp_session_send_with_ts(chan->rtp_sess, chan->buf, chan->payload_size+4, chan->rtp_ts);
 			
 			// Timestamp for MPEG Audio is based on fixed 90kHz clock rate
 			chan->rtp_ts += ((chan->mpah.samples * 90000) / chan->mpah.samplerate)
